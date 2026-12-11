@@ -597,14 +597,14 @@ export const Navbar: React.FC = () => {
                   {/* SOLUTIONS */}
 
                   {renderDropdown(
-                    'solutions',
-                    'Solutions',
-                    'Technology solutions built for modern business',
+                    'Services',
+                    'Services',
+                    'Technology services built for modern business',
                     solutionLinks,
                     pathname.startsWith('/services'),
                     'w-[380px]',
                     '/services',
-                    'View All Solutions'
+                    'View All Services'
                   )}
 
                   {/* INDUSTRIES */}

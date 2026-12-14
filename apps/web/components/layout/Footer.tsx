@@ -23,16 +23,31 @@ const companyLinks = [
 
 const capabilityLinks = [
   { label: 'AI & Automation', href: '/services/ai-automation' },
-  { label: 'Enterprise Software', href: '/services/software-development' },
-  { label: 'Cybersecurity & Compliance', href: '/services/cybersecurity' },
+  {
+    label: 'Enterprise Software',
+    href: '/services/software-development',
+  },
+  {
+    label: 'Cybersecurity & Compliance',
+    href: '/services/cybersecurity',
+  },
   { label: 'Cloud Platforms & IT', href: '/services/cloud-it' },
 ];
 
 const productLinks = [
   { label: 'Servora', href: 'https://servorapos.co.ke/' },
-  { label: 'SokoPoint', href: 'https://sokopoint.mavoratechnologies.com/' },
-  { label: 'Elimix', href: 'https://elimix.mavoratechnologies.com/' },
-  { label: 'SmartCare', href: 'https://smartcare.mavoratechnologies.com/' },
+  {
+    label: 'SokoPoint',
+    href: 'https://sokopoint.mavoratechnologies.com/',
+  },
+  {
+    label: 'Elimix',
+    href: 'https://elimix.mavoratechnologies.com/',
+  },
+  {
+    label: 'SmartCare',
+    href: 'https://smartcare.mavoratechnologies.com/',
+  },
 ];
 
 const socialLinks = [
@@ -58,6 +73,7 @@ const socialLinks = [
   },
 ];
 
+// Reusable footer link
 function FooterLink({
   href,
   children,
@@ -69,15 +85,31 @@ function FooterLink({
     <li className="min-w-0">
       <Link
         href={href}
-        className="group inline-flex items-center gap-1.5 text-sm leading-6 text-slate-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+        className="group inline-flex max-w-full min-w-0 items-start gap-1.5 text-sm leading-6 text-slate-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
       >
         <ArrowRight
           aria-hidden="true"
-          className="h-3 w-3 shrink-0 text-blue-500 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+          className="mt-1 h-3 w-3 shrink-0 text-blue-500 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
         />
-        {children}
+        <span className="min-w-0 break-words">{children}</span>
       </Link>
     </li>
+  );
+}
+
+// Reusable section heading
+function FooterHeading({
+  children,
+  color = 'bg-blue-600',
+}: {
+  children: ReactNode;
+  color?: string;
+}) {
+  return (
+    <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
+      {children}
+    </h3>
   );
 }
 
@@ -86,33 +118,60 @@ export function Footer() {
 
   return (
     <footer className="relative isolate w-full overflow-hidden border-t border-blue-100 bg-[#EBF3FF] text-slate-700">
-      {/* Subtle brand atmosphere */}
+
+      {/* Background pattern */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 opacity-35"
         style={{
-          backgroundImage: 'radial-gradient(#2563EB 1px, transparent 1px)',
+          backgroundImage:
+            'radial-gradient(#2563EB 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
 
+      {/* Background blue glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-20 -z-10 h-96 w-96 rounded-full bg-blue-400/15 blur-[120px]"
       />
 
+      {/* Background teal glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-20 right-0 -z-10 h-96 w-96 rounded-full bg-teal-400/15 blur-[120px]"
       />
 
       {/* Main footer content */}
-      <div className="relative z-10 w-full px-4 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16 xl:px-20 2xl:px-32">
-        <div className="grid w-full grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+      <div className="relative z-10 mx-auto w-full max-w-[1920px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12 lg:py-16 xl:px-16 2xl:px-24">
 
-          {/* Brand */}
-          <div className="flex min-w-0 flex-col gap-5 sm:col-span-2 lg:col-span-2 2xl:col-span-1">
+        <div
+          className="
+            grid w-full grid-cols-1
+            gap-x-8 gap-y-10
+
+            sm:grid-cols-2
+            sm:gap-x-8 sm:gap-y-12
+
+            xl:grid-cols-[1.3fr_1fr_1.15fr_1.25fr]
+            xl:gap-x-10
+
+            2xl:gap-x-16
+          "
+        >
+
+          {/* BRAND SECTION */}
+          <div
+            className="
+              flex min-w-0 flex-col gap-5
+              sm:col-span-2
+              xl:col-span-1
+            "
+          >
+
+            {/* Logo and tagline */}
             <div className="flex flex-wrap items-center gap-4">
+
               <Link
                 href="/"
                 aria-label="Mavora Technologies home"
@@ -135,16 +194,19 @@ export function Footer() {
               <p className="max-w-[230px] text-xs font-medium italic leading-5 text-slate-700 sm:text-sm">
                 Turning innovative ideas into powerful digital solutions.
               </p>
+
             </div>
 
+            {/* Company description */}
             <p className="max-w-md text-sm leading-7 text-slate-600">
               Mavora Technologies helps organizations modernize operations
               through custom software, AI automation, cybersecurity and cloud
               infrastructure.
             </p>
 
-            {/* Social media */}
+            {/* Social media links */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
+
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
@@ -152,7 +214,21 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Mavora Technologies on ${social.label}`}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-600 shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  className="
+                    inline-flex h-10 w-10 shrink-0
+                    items-center justify-center
+                    rounded-xl border border-slate-200
+                    bg-white/90 text-slate-600 shadow-sm
+                    transition-all duration-200
+                    hover:-translate-y-0.5
+                    hover:border-blue-300
+                    hover:bg-blue-50
+                    hover:text-blue-700
+                    focus-visible:outline-none
+                    focus-visible:ring-2
+                    focus-visible:ring-blue-600
+                    focus-visible:ring-offset-2
+                  "
                 >
                   <svg
                     aria-hidden="true"
@@ -163,71 +239,126 @@ export function Footer() {
                   </svg>
                 </a>
               ))}
+
             </div>
           </div>
 
-          {/* Company - Horizontal grid */}
-          <nav aria-label="Company links" className="min-w-0">
-            <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
-              Company
-            </h3>
+          {/* COMPANY SECTION */}
+          <nav
+            aria-label="Company links"
+            className="min-w-0"
+          >
 
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+            <FooterHeading color="bg-blue-600">
+              Company
+            </FooterHeading>
+
+            {/* Two-column horizontal link layout */}
+            <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-4">
+
               {companyLinks.map((link) => (
-                <FooterLink key={link.href} href={link.href}>
+                <FooterLink
+                  key={link.href}
+                  href={link.href}
+                >
                   {link.label}
                 </FooterLink>
               ))}
+
             </ul>
           </nav>
 
-          {/* Capabilities - Horizontal grid */}
-          <nav aria-label="Capabilities links" className="min-w-0">
-            <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
-              <span className="h-2 w-2 rounded-full bg-teal-600" />
-              Capabilities
-            </h3>
+          {/* CAPABILITIES SECTION */}
+          <nav
+            aria-label="Capabilities links"
+            className="min-w-0"
+          >
 
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+            <FooterHeading color="bg-teal-600">
+              Capabilities
+            </FooterHeading>
+
+            {/* Two-column horizontal link layout */}
+            <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-4">
+
               {capabilityLinks.map((link) => (
-                <FooterLink key={link.href} href={link.href}>
+                <FooterLink
+                  key={link.href}
+                  href={link.href}
+                >
                   {link.label}
                 </FooterLink>
               ))}
 
+              {/* Project request */}
               <li className="col-span-2 pt-2">
                 <Link
                   href="/request-project"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-blue-700 transition-colors hover:text-teal-700"
+                  className="
+                    inline-flex items-center gap-2
+                    text-sm font-bold text-blue-700
+                    transition-colors
+                    hover:text-teal-700
+                    focus-visible:outline-none
+                    focus-visible:ring-2
+                    focus-visible:ring-blue-600
+                  "
                 >
                   Request a project
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
                 </Link>
               </li>
+
             </ul>
           </nav>
 
-          {/* Products and contact */}
-          <div className="min-w-0 sm:col-span-2 lg:col-span-2 2xl:col-span-1">
+          {/* PRODUCTS AND HEADQUARTERS SECTION */}
+          <div
+            className="
+              min-w-0
+              sm:col-span-2
+              xl:col-span-1
+            "
+          >
 
-            {/* Products */}
+            {/* PRODUCTS */}
             <nav aria-label="Product links">
-              <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
-                <span className="h-2 w-2 rounded-full bg-indigo-600" />
-                Our products
-              </h3>
 
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+              <FooterHeading color="bg-indigo-600">
+                Our products
+              </FooterHeading>
+
+              {/* Two-column product layout */}
+              <ul className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2.5">
+
                 {productLinks.map((product) => (
-                  <li key={product.href}>
+                  <li
+                    key={product.href}
+                    className="min-w-0"
+                  >
                     <a
                       href={product.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm text-slate-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      className="
+                        inline-flex max-w-full min-w-0
+                        items-center gap-1.5
+                        text-sm text-slate-600
+                        transition-colors
+                        hover:text-blue-700
+                        focus-visible:outline-none
+                        focus-visible:ring-2
+                        focus-visible:ring-blue-600
+                      "
                     >
-                      {product.label}
+                      <span className="truncate">
+                        {product.label}
+                      </span>
+
                       <ArrowUpRight
                         className="h-3 w-3 shrink-0 text-slate-400"
                         aria-hidden="true"
@@ -235,18 +366,21 @@ export function Footer() {
                     </a>
                   </li>
                 ))}
+
               </ul>
             </nav>
 
-            {/* Headquarters */}
+            {/* HEADQUARTERS */}
             <div className="mt-8 border-t border-slate-200 pt-6">
-              <h3 className="mb-4 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
-                <span className="h-2 w-2 rounded-full bg-blue-600" />
+
+              <FooterHeading color="bg-blue-600">
                 Headquarters
-              </h3>
+              </FooterHeading>
 
               <address className="not-italic">
-                <p className="text-sm font-semibold leading-6 text-slate-800">
+
+                {/* Physical address */}
+                <p className="break-words text-sm font-semibold leading-6 text-slate-800">
                   Wood Garden Road, off Wood Avenue
                 </p>
 
@@ -254,27 +388,64 @@ export function Footer() {
                   Kilimani, Nairobi, Kenya
                 </p>
 
+                {/* Contact information */}
                 <div className="mt-4 flex flex-col gap-3">
+
+                  {/* Email */}
                   <a
                     href="mailto:info@mavoratechnologies.com"
-                    className="inline-flex min-w-0 items-center gap-2 break-all text-sm text-slate-600 transition-colors hover:text-blue-700"
+                    className="
+                      inline-flex min-w-0 items-start gap-2
+                      break-all text-sm text-slate-600
+                      transition-colors hover:text-blue-700
+                    "
                   >
-                    <Mail className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
-                    info@mavoratechnologies.com
+                    <Mail
+                      className="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                      aria-hidden="true"
+                    />
+
+                    <span className="min-w-0">
+                      info@mavoratechnologies.com
+                    </span>
                   </a>
 
+                  {/* Phone */}
                   <a
                     href="tel:+254795707823"
-                    className="inline-flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-blue-700"
+                    className="
+                      inline-flex min-w-0 items-center gap-2
+                      text-sm text-slate-600
+                      transition-colors hover:text-blue-700
+                    "
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
-                    +254 (0) 795 707 823
+                    <Phone
+                      className="h-4 w-4 shrink-0 text-blue-600"
+                      aria-hidden="true"
+                    />
+
+                    <span>
+                      +254 (0) 795 707 823
+                    </span>
                   </a>
 
-                  <span className="inline-flex items-center gap-2 text-sm text-slate-600">
-                    <MapPin className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
-                    Kilimani, Nairobi
+                  {/* Location */}
+                  <span
+                    className="
+                      inline-flex min-w-0 items-center gap-2
+                      text-sm text-slate-600
+                    "
+                  >
+                    <MapPin
+                      className="h-4 w-4 shrink-0 text-blue-600"
+                      aria-hidden="true"
+                    />
+
+                    <span>
+                      Kilimani, Nairobi
+                    </span>
                   </span>
+
                 </div>
               </address>
             </div>
@@ -282,34 +453,75 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Legal bar */}
-      <div className="relative z-10 w-full border-t border-slate-200 bg-white/70 px-4 py-6 backdrop-blur sm:px-8 lg:px-12 xl:px-20 2xl:px-32">
-        <div className="flex w-full flex-col items-center justify-between gap-4 text-center text-xs text-slate-500 md:flex-row md:text-left">
+      {/* LEGAL FOOTER BAR */}
+      <div
+        className="
+          relative z-10 w-full
+          border-t border-slate-200
+          bg-white/70
+          px-5 py-6
+          backdrop-blur
+          sm:px-8
+          lg:px-12
+          xl:px-16
+          2xl:px-24
+        "
+      >
+
+        <div
+          className="
+            mx-auto flex w-full max-w-[1920px]
+            flex-col items-center justify-between
+            gap-4 text-center
+            text-xs text-slate-500
+
+            md:flex-row md:text-left
+          "
+        >
+
+          {/* Copyright */}
           <p>
             © {currentYear} Mavora Technologies Ltd. All rights reserved.
           </p>
 
+          {/* Legal links */}
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+
             <Link
               href="/privacy"
-              className="transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="
+                transition-colors hover:text-blue-700
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-blue-600
+              "
             >
               Privacy Policy
             </Link>
 
-            <span aria-hidden="true" className="text-slate-300">
+            <span
+              aria-hidden="true"
+              className="text-slate-300"
+            >
               •
             </span>
 
             <Link
               href="/terms"
-              className="transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="
+                transition-colors hover:text-blue-700
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-blue-600
+              "
             >
               Terms of Service
             </Link>
+
           </div>
         </div>
       </div>
+
     </footer>
   );
 }

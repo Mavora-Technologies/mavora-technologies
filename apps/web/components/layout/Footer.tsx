@@ -66,10 +66,10 @@ function FooterLink({
   children: ReactNode;
 }) {
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         href={href}
-        className="group inline-flex items-center gap-2 text-sm leading-6 text-slate-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+        className="group inline-flex items-center gap-1.5 text-sm leading-6 text-slate-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
       >
         <ArrowRight
           aria-hidden="true"
@@ -95,18 +95,21 @@ export function Footer() {
           backgroundSize: '32px 32px',
         }}
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-20 -z-10 h-96 w-96 rounded-full bg-blue-400/15 blur-[120px]"
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-20 right-0 -z-10 h-96 w-96 rounded-full bg-teal-400/15 blur-[120px]"
       />
 
       {/* Main footer content */}
-      <div className="relative z-10 w-full px-4 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-20 2xl:px-32">
-        <div className="grid w-full grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+      <div className="relative z-10 w-full px-4 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16 xl:px-20 2xl:px-32">
+        <div className="grid w-full grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+
           {/* Brand */}
           <div className="flex min-w-0 flex-col gap-5 sm:col-span-2 lg:col-span-2 2xl:col-span-1">
             <div className="flex flex-wrap items-center gap-4">
@@ -123,10 +126,12 @@ export function Footer() {
                   className="h-11 w-auto object-contain"
                 />
               </Link>
+
               <span
                 aria-hidden="true"
                 className="hidden h-10 w-px bg-slate-300 sm:block"
               />
+
               <p className="max-w-[230px] text-xs font-medium italic leading-5 text-slate-700 sm:text-sm">
                 Turning innovative ideas into powerful digital solutions.
               </p>
@@ -138,6 +143,7 @@ export function Footer() {
               infrastructure.
             </p>
 
+            {/* Social media */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               {socialLinks.map((social) => (
                 <a
@@ -160,13 +166,14 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Company */}
+          {/* Company - Horizontal grid */}
           <nav aria-label="Company links" className="min-w-0">
             <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
               <span className="h-2 w-2 rounded-full bg-blue-600" />
               Company
             </h3>
-            <ul className="flex flex-col gap-2.5">
+
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
               {companyLinks.map((link) => (
                 <FooterLink key={link.href} href={link.href}>
                   {link.label}
@@ -175,19 +182,21 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Capabilities */}
+          {/* Capabilities - Horizontal grid */}
           <nav aria-label="Capabilities links" className="min-w-0">
             <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
               <span className="h-2 w-2 rounded-full bg-teal-600" />
               Capabilities
             </h3>
-            <ul className="flex flex-col gap-2.5">
+
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
               {capabilityLinks.map((link) => (
                 <FooterLink key={link.href} href={link.href}>
                   {link.label}
                 </FooterLink>
               ))}
-              <li className="pt-2">
+
+              <li className="col-span-2 pt-2">
                 <Link
                   href="/request-project"
                   className="inline-flex items-center gap-2 text-sm font-bold text-blue-700 transition-colors hover:text-teal-700"
@@ -201,11 +210,14 @@ export function Footer() {
 
           {/* Products and contact */}
           <div className="min-w-0 sm:col-span-2 lg:col-span-2 2xl:col-span-1">
+
+            {/* Products */}
             <nav aria-label="Product links">
               <h3 className="mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
                 <span className="h-2 w-2 rounded-full bg-indigo-600" />
                 Our products
               </h3>
+
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                 {productLinks.map((product) => (
                   <li key={product.href}>
@@ -226,18 +238,22 @@ export function Footer() {
               </ul>
             </nav>
 
-            <div className="mt-9 border-t border-slate-200 pt-7">
+            {/* Headquarters */}
+            <div className="mt-8 border-t border-slate-200 pt-6">
               <h3 className="mb-4 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.15em] text-slate-900">
                 <span className="h-2 w-2 rounded-full bg-blue-600" />
                 Headquarters
               </h3>
+
               <address className="not-italic">
                 <p className="text-sm font-semibold leading-6 text-slate-800">
                   Wood Garden Road, off Wood Avenue
                 </p>
+
                 <p className="text-sm leading-6 text-slate-600">
                   Kilimani, Nairobi, Kenya
                 </p>
+
                 <div className="mt-4 flex flex-col gap-3">
                   <a
                     href="mailto:info@mavoratechnologies.com"
@@ -246,6 +262,7 @@ export function Footer() {
                     <Mail className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
                     info@mavoratechnologies.com
                   </a>
+
                   <a
                     href="tel:+254795707823"
                     className="inline-flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-blue-700"
@@ -253,6 +270,7 @@ export function Footer() {
                     <Phone className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
                     +254 (0) 795 707 823
                   </a>
+
                   <span className="inline-flex items-center gap-2 text-sm text-slate-600">
                     <MapPin className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
                     Kilimani, Nairobi
@@ -270,6 +288,7 @@ export function Footer() {
           <p>
             © {currentYear} Mavora Technologies Ltd. All rights reserved.
           </p>
+
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link
               href="/privacy"
@@ -277,9 +296,11 @@ export function Footer() {
             >
               Privacy Policy
             </Link>
+
             <span aria-hidden="true" className="text-slate-300">
               •
             </span>
+
             <Link
               href="/terms"
               className="transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"

@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -15,10 +14,8 @@ import {
   FolderGit2,
   Lightbulb,
   Mail,
-  MessageCircle,
   MapPin,
   Phone,
-  UserCheck,
   ChevronDown,
   ArrowRight,
   Sparkles,
@@ -33,7 +30,6 @@ import {
   Package,
   ExternalLink,
 } from 'lucide-react';
-
 import type { LucideIcon } from 'lucide-react';
 
 type NavItem = {
@@ -48,10 +44,13 @@ type NavGroup = {
   label: string;
   name: string;
   icon: LucideIcon;
+  description: string;
   links: NavItem[];
+  viewAllHref?: string;
+  viewAllLabel?: string;
 };
 
-const companyLinks: NavItem[] = [
+const COMPANY_LINKS: NavItem[] = [
   {
     name: 'About Us',
     href: '/about',
@@ -71,6 +70,12 @@ const companyLinks: NavItem[] = [
     description: 'Technology insights and perspectives',
   },
   {
+    name: 'Careers',
+    href: '/careers',
+    icon: Briefcase,
+    description: 'Explore career opportunities at Mavora',
+  },
+  {
     name: 'Contact Us',
     href: '/contact',
     icon: Mail,
@@ -78,7 +83,7 @@ const companyLinks: NavItem[] = [
   },
 ];
 
-const productLinks: NavItem[] = [
+const PRODUCT_LINKS: NavItem[] = [
   {
     name: 'Servora',
     href: 'https://servorapos.co.ke/',
@@ -109,7 +114,7 @@ const productLinks: NavItem[] = [
   },
 ];
 
-const solutionLinks: NavItem[] = [
+const SOLUTION_LINKS: NavItem[] = [
   {
     name: 'AI & Automation',
     href: '/services/ai-automation',
@@ -136,7 +141,7 @@ const solutionLinks: NavItem[] = [
   },
 ];
 
-const industryLinks: NavItem[] = [
+const INDUSTRY_LINKS: NavItem[] = [
   {
     name: 'All Industries',
     href: '/industries',
@@ -145,341 +150,439 @@ const industryLinks: NavItem[] = [
   },
 ];
 
-const menuGroups: NavGroup[] = [
+const NAV_GROUPS: NavGroup[] = [
   {
     label: 'COMPANY',
     name: 'company',
     icon: Info,
-    links: companyLinks,
+    description: 'Discover Mavora Technologies',
+    links: COMPANY_LINKS,
   },
   {
     label: 'OUR PRODUCTS',
     name: 'products',
     icon: Package,
-    links: productLinks,
+    description: 'Purpose-built software for modern businesses',
+    links: PRODUCT_LINKS,
+    viewAllHref: '/products',
+    viewAllLabel: 'Explore All Products',
   },
   {
     label: 'OUR SOLUTIONS',
     name: 'solutions',
     icon: Briefcase,
-    links: solutionLinks,
+    description: 'Technology services built for modern business',
+    links: SOLUTION_LINKS,
+    viewAllHref: '/services',
+    viewAllLabel: 'View All Services',
   },
   {
     label: 'INDUSTRIES',
     name: 'industries',
     icon: Building2,
-    links: industryLinks,
+    description: 'Digital solutions tailored to your sector',
+    links: INDUSTRY_LINKS,
   },
 ];
+
+const COMPANY_ROUTES = ['/about', '/projects', '/insights', '/careers', '/contact'];
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function isGroupActive(pathname: string, group: NavGroup): boolean {
+  if (group.name === 'products') return pathname.startsWith('/products');
+  if (group.name === 'solutions') return pathname.startsWith('/services');
+  if (group.name === 'industries') return pathname.startsWith('/industries');
+  return COMPANY_ROUTES.some((route) => isRouteActive(pathname, route));
+}
+
+type NavigationLinkProps = {
+  item: NavItem;
+  active: boolean;
+  mobile?: boolean;
+  onNavigate?: () => void;
+};
+
+function NavigationLink({
+  item,
+  active,
+  mobile = false,
+  onNavigate,
+}: NavigationLinkProps) {
+  const Icon = item.icon;
+
+  const className = mobile
+    ? `flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors ${
+        active
+          ? 'bg-slate-50 text-slate-900'
+          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+      }`
+    : `group flex items-center gap-3 rounded-xl p-3 transition-colors ${
+        active ? 'bg-slate-50' : 'hover:bg-slate-50'
+      }`;
+
+  const content = mobile ? (
+    <>
+      <span
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+          active ? 'bg-slate-100 text-mavora-navy' : 'text-slate-400'
+        }`}
+      >
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] font-semibold leading-tight">
+          {item.name}
+        </span>
+        <span className="mt-0.5 block text-[10px] leading-tight text-slate-400">
+          {item.description}
+        </span>
+      </span>
+      {item.external && (
+        <ExternalLink
+          className="h-3 w-3 shrink-0 text-slate-400"
+          aria-hidden="true"
+        />
+      )}
+      {active && (
+        <span
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-mavora-teal"
+          aria-hidden="true"
+        />
+      )}
+    </>
+  ) : (
+    <>
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+          active
+            ? 'border-mavora-navy bg-mavora-navy text-white shadow-md'
+            : 'border-slate-100 bg-white text-slate-500 shadow-sm group-hover:border-mavora-navy group-hover:bg-mavora-navy group-hover:text-white'
+        }`}
+      >
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-slate-900 transition-colors group-hover:text-mavora-navy">
+          {item.name}
+        </span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+          {item.description}
+        </span>
+      </span>
+      {item.external && (
+        <ExternalLink
+          className="h-3.5 w-3.5 shrink-0 text-slate-400"
+          aria-hidden="true"
+        />
+      )}
+    </>
+  );
+
+  if (item.external) {
+    return (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        onClick={onNavigate}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={item.href} className={className} onClick={onNavigate}>
+      {content}
+    </Link>
+  );
+}
+
+type DesktopDropdownProps = {
+  group: NavGroup;
+  pathname: string;
+  open: boolean;
+  active: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+  onClose: () => void;
+};
+
+function DesktopDropdown({
+  group,
+  pathname,
+  open,
+  active,
+  onToggle,
+  onOpen,
+  onClose,
+}: DesktopDropdownProps) {
+  const panelId = `desktop-${group.name}-dropdown`;
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+      onFocus={onOpen}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          onClose();
+        }
+      }}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-haspopup="true"
+        className={`flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors xl:px-4 xl:text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal ${
+          active
+            ? 'bg-slate-50 text-mavora-navy'
+            : 'text-slate-600 hover:bg-slate-50 hover:text-mavora-navy'
+        }`}
+      >
+        {group.name === 'solutions' ? 'Services' : group.name === 'company' ? 'Company' : group.name === 'products' ? 'Products' : 'Industries'}
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
+            open ? 'rotate-180 text-mavora-navy' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <div
+        id={panelId}
+        aria-hidden={!open}
+        className={`absolute left-1/2 top-full z-50 w-[340px] -translate-x-1/2 pt-3 transition-all duration-150 ${
+          open
+            ? 'visible translate-y-0 opacity-100'
+            : 'invisible pointer-events-none -translate-y-1 opacity-0'
+        }`}
+      >
+        <div className="rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.16)]">
+          <div className="mb-1 rounded-xl bg-slate-50 px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+              {group.label}
+            </p>
+            <p className="mt-1 text-[13px] font-medium text-slate-600">
+              {group.description}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            {group.links.map((item) => (
+              <NavigationLink
+                key={item.name}
+                item={item}
+                active={!item.external && isRouteActive(pathname, item.href)}
+                onNavigate={onClose}
+              />
+            ))}
+          </div>
+
+          {group.viewAllHref && (
+            <div className="mt-2 border-t border-slate-100 pt-2">
+              <Link
+                href={group.viewAllHref}
+                onClick={onClose}
+                className="group flex items-center justify-between rounded-xl px-4 py-3 text-[13px] font-semibold text-mavora-navy transition-colors hover:bg-slate-50"
+              >
+                <span>{group.viewAllLabel ?? 'View All'}</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(
-    null
-  );
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
 
-  // -----------------------------------------
-  // Active route detection
-  // -----------------------------------------
+  const clearDropdownTimer = useCallback(() => {
+    if (dropdownCloseTimer.current) {
+      clearTimeout(dropdownCloseTimer.current);
+      dropdownCloseTimer.current = null;
+    }
+  }, []);
 
-  const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
+  const closeDropdownSoon = useCallback(() => {
+    clearDropdownTimer();
+    dropdownCloseTimer.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 120);
+  }, [clearDropdownTimer]);
 
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const closeNavigation = useCallback(() => {
+    setIsMobileOpen(false);
+    setOpenDropdown(null);
+    setOpenMobileGroup(null);
+  }, []);
 
-  const isProductActive = pathname.startsWith('/products');
+  const toggleDropdown = useCallback((name: string) => {
+    clearDropdownTimer();
+    setOpenDropdown((current) => (current === name ? null : name));
+  }, [clearDropdownTimer]);
 
-  // -----------------------------------------
-  // Scroll behavior
-  // -----------------------------------------
+  const toggleMobileGroup = useCallback((name: string) => {
+    setOpenMobileGroup((current) => (current === name ? null : name));
+  }, []);
 
+  // Keep the compact header state in sync with page scrolling.
   useEffect(() => {
+    let frame = 0;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 10);
+        frame = 0;
+      });
     };
 
     handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // -----------------------------------------
-  // Close dropdown outside navigation
-  // -----------------------------------------
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setOpenDropdown(null);
-      }
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame) window.cancelAnimationFrame(frame);
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () =>
-      document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // -----------------------------------------
-  // Keyboard controls
-  // -----------------------------------------
-
+  // Close navigation when the current route changes.
   useEffect(() => {
+    closeNavigation();
+  }, [pathname, closeNavigation]);
+
+  // Restore the previous body overflow value when the mobile drawer closes/unmounts.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMobileOpen]);
+
+  // Focus the first usable control when the mobile drawer opens.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
+    const drawer = mobileDrawerRef.current;
+    const firstFocusable = drawer?.querySelector<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    firstFocusable?.focus();
+  }, [isMobileOpen]);
+
+  // Escape closes menus; Tab is kept inside the mobile drawer while it is open.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpenDropdown(null);
-        setIsOpen(false);
-        setOpenMobileGroup(null);
+        closeNavigation();
+        menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const drawer = mobileDrawerRef.current;
+      if (!drawer) return;
+
+      const focusable = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileOpen, closeNavigation]);
 
-    return () =>
-      document.removeEventListener('keydown', handleKeyDown);
+  // Close desktop dropdowns when clicking elsewhere.
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('[data-navbar-dropdown]')) {
+        setOpenDropdown(null);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, []);
 
-  // -----------------------------------------
-  // Prevent background scrolling
-  // -----------------------------------------
-
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => clearDropdownTimer();
+  }, [clearDropdownTimer]);
 
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
-
-  // -----------------------------------------
-  // Route change behavior
-  // -----------------------------------------
-
-  useEffect(() => {
-    setIsOpen(false);
-    setOpenDropdown(null);
-    setOpenMobileGroup(null);
-  }, [pathname]);
-
-  // -----------------------------------------
-  // Navigation controls
-  // -----------------------------------------
-
-  const toggleDropdown = (name: string) => {
-    setOpenDropdown((current) =>
-      current === name ? null : name
-    );
-  };
-
-  const toggleMobileGroup = (name: string) => {
-    setOpenMobileGroup((current) =>
-      current === name ? null : name
-    );
-  };
-
-  const closeNavigation = () => {
-    setIsOpen(false);
-    setOpenDropdown(null);
-    setOpenMobileGroup(null);
-  };
-
-  // -----------------------------------------
-  // Reusable desktop dropdown
-  // -----------------------------------------
-
-  const renderDropdown = (
-    name: string,
-    label: string,
-    description: string,
-    links: NavItem[],
-    active: boolean,
-    width: string,
-    viewAllHref?: string,
-    viewAllLabel?: string
-  ) => {
-    const isDropdownOpen = openDropdown === name;
-
-    return (
-      <div
-        className="relative"
-        onMouseEnter={() => setOpenDropdown(name)}
-        onMouseLeave={() => setOpenDropdown(null)}
-      >
-        <button
-          type="button"
-          onClick={() => toggleDropdown(name)}
-          aria-expanded={isDropdownOpen}
-          aria-controls={`${name}-dropdown`}
-          className={`group flex items-center gap-1.5 px-3 xl:px-4 py-2.5 text-[14px] font-medium rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal ${
-            active
-              ? 'text-mavora-navy bg-slate-50'
-              : 'text-slate-600 hover:text-mavora-navy hover:bg-slate-50'
-          }`}
-        >
-          {label}
-
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-300 ${
-              isDropdownOpen
-                ? '-rotate-180 text-mavora-navy'
-                : ''
-            }`}
-          />
-        </button>
-
-        <div
-          id={`${name}-dropdown`}
-          className={`absolute left-1/2 -translate-x-1/2 top-full pt-3 ${width} transition-all duration-200 origin-top ${
-            isDropdownOpen
-              ? 'opacity-100 visible translate-y-0 scale-100'
-              : 'opacity-0 invisible -translate-y-2 scale-95 pointer-events-none'
-          }`}
-        >
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.16)] p-2">
-            <div className="px-4 py-3 mb-1 bg-slate-50 rounded-xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
-                {label}
-              </p>
-
-              <p className="text-[13px] text-slate-600 mt-1 font-medium">
-                {description}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              {links.map((link) => {
-                const Icon = link.icon;
-                const selected = link.external
-                  ? false
-                  : isActive(link.href);
-
-                const content = (
-                  <>
-                    <div
-                      className={`flex items-center justify-center w-10 h-10 rounded-xl transition-colors shrink-0 ${
-                        selected
-                          ? 'bg-mavora-navy text-white shadow-md'
-                          : 'bg-white border border-slate-100 text-slate-500 shadow-sm group-hover:bg-mavora-navy group-hover:text-white group-hover:border-mavora-navy'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-slate-900 group-hover:text-mavora-navy transition-colors">
-                        {link.name}
-                      </p>
-
-                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                        {link.description}
-                      </p>
-                    </div>
-
-                    {link.external && (
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    )}
-                  </>
-                );
-
-                const className = `group flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${
-                  selected
-                    ? 'bg-slate-50'
-                    : 'hover:bg-slate-50'
-                }`;
-
-                return link.external ? (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={className}
-                    onClick={() => setOpenDropdown(null)}
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className={className}
-                    onClick={() => setOpenDropdown(null)}
-                  >
-                    {content}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {viewAllHref && (
-              <div className="mt-2 pt-2 border-t border-slate-100">
-                <Link
-                  href={viewAllHref}
-                  onClick={() => setOpenDropdown(null)}
-                  className="group flex items-center justify-between px-4 py-3 rounded-xl text-[13px] font-semibold text-mavora-navy hover:bg-slate-50 transition-colors"
-                >
-                  <span>{viewAllLabel || 'View All'}</span>
-
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // -----------------------------------------
-  // Main navigation
-  // -----------------------------------------
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
+        className={`fixed left-0 right-0 top-0 z-50 w-full transition-shadow duration-300 ${
           isScrolled ? 'shadow-sm' : 'shadow-none'
         }`}
       >
-        {/* TOP UTILITY BAR */}
-
+        {/* Desktop utility bar */}
         <div
-          className={`hidden lg:block w-full bg-slate-900 text-slate-300 border-b border-slate-800 transition-all duration-300 overflow-hidden ${
-            isScrolled
-              ? 'h-0 opacity-0 py-0'
-              : 'h-9 opacity-100 py-1.5'
+          className={`hidden w-full overflow-hidden border-b border-slate-800 bg-slate-900 text-slate-300 transition-all duration-300 lg:block ${
+            isScrolled ? 'h-0 py-0 opacity-0' : 'h-9 py-1.5 opacity-100'
           }`}
+          aria-hidden={isScrolled}
         >
-          <div className="w-full max-w-[1920px] mx-auto px-6 lg:px-10 xl:px-16 2xl:px-24">
+          <div className="mx-auto w-full max-w-[1920px] px-6 lg:px-10 xl:px-16 2xl:px-24">
             <div className="flex items-center justify-between text-[12px]">
-
               <div className="flex items-center gap-6 font-medium">
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-mavora-teal" />
+                  <MapPin className="h-3.5 w-3.5 text-mavora-teal" aria-hidden="true" />
                   <span>Nairobi, Kenya</span>
                 </div>
-
-                <div className="h-3 w-px bg-slate-700" />
-
+                <span className="h-3 w-px bg-slate-700" aria-hidden="true" />
                 <a
                   href="mailto:info@mavoratechnologies.com"
-                  className="flex items-center gap-2 hover:text-white transition-colors"
+                  className="flex items-center gap-2 transition-colors hover:text-white"
                 >
-                  <Mail className="w-3.5 h-3.5 text-mavora-teal" />
+                  <Mail className="h-3.5 w-3.5 text-mavora-teal" aria-hidden="true" />
                   info@mavoratechnologies.com
                 </a>
               </div>
@@ -487,244 +590,202 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center gap-6 font-medium">
                 <a
                   href="tel:+254795707823"
-                  className="flex items-center gap-2 hover:text-white transition-colors"
+                  className="flex items-center gap-2 transition-colors hover:text-white"
                 >
-                  <Phone className="w-3.5 h-3.5 text-mavora-teal" />
+                  <Phone className="h-3.5 w-3.5 text-mavora-teal" aria-hidden="true" />
                   +254 (0) 795 707 823
                 </a>
-
-                <div className="h-3 w-px bg-slate-700" />
-
+                <span className="h-3 w-px bg-slate-700" aria-hidden="true" />
                 <Link
                   href="/contact"
-                  className="flex items-center gap-1.5 text-mavora-teal hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-mavora-teal transition-colors hover:text-white"
                 >
-                  <UserCheck className="w-3.5 h-3.5" />
-                  Client Portal Login
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  Contact the Team
                 </Link>
               </div>
-
             </div>
           </div>
         </div>
 
-        {/* MAIN NAVIGATION */}
-
+        {/* Main navigation */}
         <div
-          className={`w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80 transition-all duration-300 ${
+          className={`flex w-full items-center border-b border-slate-200/80 bg-white/95 backdrop-blur-xl transition-all duration-300 ${
             isScrolled ? 'h-16' : 'h-16 sm:h-20'
-          } flex items-center`}
+          }`}
         >
-          <div
-            className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-20"
-            ref={dropdownRef}
-          >
-            <div className="flex items-center justify-between w-full">
-
-              {/* LOGO */}
-
+          <div className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-20">
+            <div className="flex w-full items-center justify-between">
               <Link
                 href="/"
                 onClick={closeNavigation}
-                className="flex items-center group shrink-0 z-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal rounded-md"
-                aria-label="Mavora Technologies Home"
+                className="group z-50 flex shrink-0 items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal"
+                aria-label="Mavora Technologies home"
               >
-                <div
+                <span
                   className={`relative flex items-center transition-all duration-300 ${
                     isScrolled ? 'h-8 sm:h-9' : 'h-9 sm:h-11'
                   }`}
                 >
                   <Image
                     src="/logo.png"
-                    alt="Mavora Technologies Logo"
+                    alt="Mavora Technologies"
                     width={160}
                     height={48}
                     priority
-                    className="h-full w-auto object-contain transition-transform duration-300 group-hover:opacity-90"
+                    className="h-full w-auto object-contain transition-opacity duration-300 group-hover:opacity-90"
                   />
-                </div>
+                </span>
               </Link>
 
-              {/* DESKTOP NAVIGATION */}
-
+              {/* Desktop navigation */}
               <nav
-                className="hidden lg:flex items-center flex-1 justify-end ml-5 xl:ml-8"
+                className="ml-5 hidden flex-1 items-center justify-end lg:flex xl:ml-8"
                 aria-label="Main navigation"
               >
                 <div className="flex items-center gap-0.5 xl:gap-1">
-
-                  {/* HOME */}
-
                   <Link
                     href="/"
-                    className={`relative px-3 xl:px-4 py-2.5 text-[13px] xl:text-[14px] font-medium rounded-lg transition-all duration-200 ${
-                      isActive('/')
-                        ? 'text-mavora-navy bg-slate-50'
-                        : 'text-slate-600 hover:text-mavora-navy hover:bg-slate-50'
+                    aria-current={pathname === '/' ? 'page' : undefined}
+                    className={`relative rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors xl:px-4 xl:text-[14px] ${
+                      pathname === '/'
+                        ? 'bg-slate-50 text-mavora-navy'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-mavora-navy'
                     }`}
                   >
                     Home
-
-                    {isActive('/') && (
-                      <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-mavora-teal" />
+                    {pathname === '/' && (
+                      <span
+                        className="absolute bottom-1.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-mavora-teal"
+                        aria-hidden="true"
+                      />
                     )}
                   </Link>
 
-                  {/* COMPANY */}
+                  {NAV_GROUPS.map((group) => {
+                    const active = isGroupActive(pathname, group);
+                    const isOpen = openDropdown === group.name;
 
-                  {renderDropdown(
-                    'company',
-                    'Company',
-                    'Discover Mavora Technologies',
-                    companyLinks,
-                    ['/about', '/projects', '/insights', '/contact'].some(isActive),
-                    'w-[340px]'
-                  )}
-
-                  {/* PRODUCTS */}
-
-                  {renderDropdown(
-                    'products',
-                    'Products',
-                    'Purpose-built software for modern businesses',
-                    productLinks,
-                    isProductActive,
-                    'w-[380px]',
-                    '/products',
-                    'Explore All Products'
-                  )}
-
-                  {/* SOLUTIONS */}
-
-                  {renderDropdown(
-                    'Services',
-                    'Services',
-                    'Technology services built for modern business',
-                    solutionLinks,
-                    pathname.startsWith('/services'),
-                    'w-[380px]',
-                    '/services',
-                    'View All Services'
-                  )}
-
-                  {/* INDUSTRIES */}
-
-                  {renderDropdown(
-                    'industries',
-                    'Industries',
-                    'Digital solutions tailored to your sector',
-                    industryLinks,
-                    pathname.startsWith('/industries'),
-                    'w-[320px]'
-                  )}
-
-                  {/* INSIGHTS */}
+                    return (
+                      <div key={group.name} data-navbar-dropdown>
+                        <DesktopDropdown
+                          group={group}
+                          pathname={pathname}
+                          open={isOpen}
+                          active={active}
+                          onToggle={() => toggleDropdown(group.name)}
+                          onOpen={() => {
+                            clearDropdownTimer();
+                            setOpenDropdown(group.name);
+                          }}
+                          onClose={closeDropdownSoon}
+                        />
+                      </div>
+                    );
+                  })}
 
                   <Link
                     href="/insights"
-                    className={`px-3 xl:px-4 py-2.5 text-[13px] xl:text-[14px] font-medium rounded-lg transition-all duration-200 ${
-                      isActive('/insights')
-                        ? 'text-mavora-navy bg-slate-50'
-                        : 'text-slate-600 hover:text-mavora-navy hover:bg-slate-50'
+                    aria-current={isRouteActive(pathname, '/insights') ? 'page' : undefined}
+                    className={`rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors xl:px-4 xl:text-[14px] ${
+                      isRouteActive(pathname, '/insights')
+                        ? 'bg-slate-50 text-mavora-navy'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-mavora-navy'
                     }`}
                   >
                     Insights
                   </Link>
 
-                  {/* CONTACT */}
-
                   <Link
                     href="/contact"
-                    className={`px-3 xl:px-4 py-2.5 text-[13px] xl:text-[14px] font-medium rounded-lg transition-all duration-200 ${
-                      isActive('/contact')
-                        ? 'text-mavora-navy bg-slate-50'
-                        : 'text-slate-600 hover:text-mavora-navy hover:bg-slate-50'
+                    aria-current={isRouteActive(pathname, '/contact') ? 'page' : undefined}
+                    className={`rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors xl:px-4 xl:text-[14px] ${
+                      isRouteActive(pathname, '/contact')
+                        ? 'bg-slate-50 text-mavora-navy'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-mavora-navy'
                     }`}
                   >
                     Contact
                   </Link>
-
                 </div>
 
-                {/* CTA */}
-
-                <div className="h-8 w-px bg-slate-200 mx-3 xl:mx-5" />
+                <span className="mx-3 h-8 w-px bg-slate-200 xl:mx-5" aria-hidden="true" />
 
                 <Link
                   href="/request-project"
-                  className="group inline-flex items-center justify-center gap-2 px-4 xl:px-5 py-2.5 rounded-full bg-slate-900 text-white text-[12px] xl:text-[13px] font-semibold hover:bg-mavora-navy transition-all duration-300 shadow-md hover:shadow-lg whitespace-nowrap"
+                  className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-slate-900 px-4 py-2.5 text-[12px] font-semibold text-white shadow-md transition-all duration-300 hover:bg-mavora-navy hover:shadow-lg xl:px-5 xl:text-[13px]"
                 >
                   Start a Project
-
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
               </nav>
 
-              {/* MOBILE MENU BUTTON */}
-
+              {/* Mobile menu toggle */}
               <button
+                ref={menuButtonRef}
                 type="button"
-                onClick={() => setIsOpen((current) => !current)}
-                aria-label={
-                  isOpen
-                    ? 'Close navigation menu'
-                    : 'Open navigation menu'
-                }
-                aria-expanded={isOpen}
+                onClick={() => setIsMobileOpen((current) => !current)}
+                aria-label={isMobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={isMobileOpen}
                 aria-controls="mobile-navigation"
-                className={`lg:hidden flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal ${
-                  isOpen
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                    : 'bg-white text-slate-700 border-slate-200 shadow-sm hover:border-slate-300 hover:bg-slate-50'
+                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal lg:hidden ${
+                  isMobileOpen
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-md'
+                    : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
-                {isOpen ? (
-                  <X size={18} strokeWidth={2.5} />
+                {isMobileOpen ? (
+                  <X size={18} strokeWidth={2.5} aria-hidden="true" />
                 ) : (
-                  <Menu size={18} strokeWidth={2.5} />
+                  <Menu size={18} strokeWidth={2.5} aria-hidden="true" />
                 )}
               </button>
-
             </div>
           </div>
         </div>
       </header>
 
-      {/* MOBILE OVERLAY */}
-
-      <div
-        className={`fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 transition-all duration-300 lg:hidden ${
-          isOpen
-            ? 'opacity-100 visible'
-            : 'opacity-0 invisible pointer-events-none'
-        }`}
+      {/* Mobile backdrop */}
+      <button
+        type="button"
+        tabIndex={isMobileOpen ? 0 : -1}
+        aria-label="Close navigation menu"
+        aria-hidden={!isMobileOpen}
         onClick={closeNavigation}
-        aria-hidden="true"
+        className={`fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm transition-all duration-300 lg:hidden ${
+          isMobileOpen
+            ? 'visible opacity-100'
+            : 'invisible pointer-events-none opacity-0'
+        }`}
       />
 
-      {/* MOBILE DRAWER */}
-
+      {/* Mobile drawer */}
       <aside
+        ref={mobileDrawerRef}
         id="mobile-navigation"
+        role="dialog"
+        aria-modal={isMobileOpen}
         aria-label="Mobile navigation"
-        aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 h-[100dvh] w-1/2 min-w-[280px] max-w-[420px] bg-white z-50 transform transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] lg:hidden flex flex-col shadow-2xl overflow-hidden ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
+        aria-hidden={!isMobileOpen}
+        inert={!isMobileOpen}
+        className={`fixed right-0 top-0 z-50 flex h-[100dvh] w-[min(88vw,380px)] flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
+          isMobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-
-        {/* MOBILE HEADER */}
-
-        <div className="flex items-center justify-between px-3.5 sm:px-5 py-4 border-b border-slate-100 shrink-0 bg-white">
-
+        {/* Drawer header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-4 py-4 sm:px-5">
           <Link
             href="/"
             onClick={closeNavigation}
-            className="relative h-7 w-auto flex items-center"
+            className="relative flex h-7 items-center"
+            aria-label="Mavora Technologies home"
           >
             <Image
               src="/logo.png"
-              alt="Mavora Technologies Logo"
+              alt="Mavora Technologies"
               width={110}
               height={32}
               className="h-full w-auto object-contain"
@@ -733,306 +794,186 @@ export const Navbar: React.FC = () => {
 
           <button
             type="button"
-            onClick={closeNavigation}
+            onClick={() => {
+              closeNavigation();
+              menuButtonRef.current?.focus();
+            }}
             aria-label="Close navigation menu"
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:bg-slate-100 transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-100 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-mavora-teal"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        {/* MOBILE CONTENT */}
-
-        <div className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-5 py-4 bg-slate-50/30 space-y-3">
-
-          {/* BRAND INTRO */}
-
+        {/* Drawer content */}
+        <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-50/30 px-4 py-4 sm:px-5">
           <div className="mb-3">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-mavora-teal mb-2">
-              <Sparkles className="w-3 h-3" />
-
-              <span className="text-[9px] font-bold tracking-[0.12em] uppercase text-slate-700">
-                MAVORA TECHNOLOGIES
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-mavora-teal">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-700">
+                Mavora Technologies
               </span>
             </div>
-
-            <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 leading-snug">
+            <h2 className="text-[15px] font-bold leading-snug text-slate-900 sm:text-lg">
               Technology Built for Business
             </h2>
-
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="mt-1 text-[11px] text-slate-500">
               Intelligent products. Enterprise solutions.
             </p>
           </div>
 
-          {/* HOME */}
-
           <Link
             href="/"
             onClick={closeNavigation}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all duration-200 border ${
-              isActive('/')
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-100 hover:border-slate-200 shadow-sm'
+            aria-current={pathname === '/' ? 'page' : undefined}
+            className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${
+              pathname === '/'
+                ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                : 'border-slate-100 bg-white text-slate-700 shadow-sm hover:border-slate-200'
             }`}
           >
-            <div
-              className={`flex items-center justify-center w-7 h-7 rounded-lg ${
-                isActive('/')
-                  ? 'bg-white/10'
-                  : 'bg-slate-50 text-slate-500'
+            <span
+              className={`flex h-7 w-7 items-center justify-center rounded-lg ${
+                pathname === '/' ? 'bg-white/10' : 'bg-slate-50 text-slate-500'
               }`}
             >
-              <Home className="w-3.5 h-3.5" />
-            </div>
-
-            <span className="text-[13px] font-semibold">
-              Home
+              <Home className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
+            <span className="text-[13px] font-semibold">Home</span>
           </Link>
 
-          {/* MOBILE ACCORDION GROUPS */}
-
+          {/* Mobile accordion groups */}
           <div className="space-y-2">
-            {menuGroups.map((group) => {
+            {NAV_GROUPS.map((group) => {
               const GroupIcon = group.icon;
-              const isGroupOpen = openMobileGroup === group.name;
-
-              const groupIsActive =
-                group.name === 'products'
-                  ? isProductActive
-                  : group.name === 'solutions'
-                    ? pathname.startsWith('/services')
-                    : group.name === 'industries'
-                      ? pathname.startsWith('/industries')
-                      : ['/about', '/projects', '/insights', '/contact'].some(
-                          isActive
-                        );
+              const groupOpen = openMobileGroup === group.name;
+              const groupActive = isGroupActive(pathname, group);
+              const panelId = `mobile-${group.name}-panel`;
 
               return (
-                <div
+                <section
                   key={group.name}
-                  className={`border rounded-xl overflow-hidden transition-all duration-300 ${
-                    isGroupOpen || groupIsActive
-                      ? 'border-slate-200 bg-white shadow-sm'
-                      : 'border-slate-100 bg-white shadow-sm'
+                  className={`overflow-hidden rounded-xl border bg-white shadow-sm transition-colors ${
+                    groupOpen || groupActive ? 'border-slate-200' : 'border-slate-100'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleMobileGroup(group.name)}
-                    aria-expanded={isGroupOpen}
-                    className="w-full flex items-center justify-between px-3 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mavora-teal"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <GroupIcon
-                        className={`w-4 h-4 ${
-                          groupIsActive
-                            ? 'text-mavora-navy'
-                            : 'text-slate-400'
-                        }`}
-                      />
-
-                      <span
-                        className={`text-[10px] font-bold tracking-wider ${
-                          groupIsActive
-                            ? 'text-mavora-navy'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        {group.label}
+                  <h3>
+                    <button
+                      type="button"
+                      onClick={() => toggleMobileGroup(group.name)}
+                      aria-expanded={groupOpen}
+                      aria-controls={panelId}
+                      className="flex w-full items-center justify-between px-3 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mavora-teal"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <GroupIcon
+                          className={`h-4 w-4 ${
+                            groupActive ? 'text-mavora-navy' : 'text-slate-400'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`text-[10px] font-bold tracking-wider ${
+                            groupActive ? 'text-mavora-navy' : 'text-slate-600'
+                          }`}
+                        >
+                          {group.label}
+                        </span>
                       </span>
-                    </span>
-
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-300 ${
-                        isGroupOpen
-                          ? 'rotate-180 text-slate-900'
-                          : 'text-slate-400'
-                      }`}
-                    />
-                  </button>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          groupOpen ? 'rotate-180 text-slate-900' : 'text-slate-400'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </h3>
 
                   <div
-                    className={`grid transition-all duration-300 ease-in-out ${
-                      isGroupOpen
-                        ? 'grid-rows-[1fr] opacity-100'
-                        : 'grid-rows-[0fr] opacity-0'
-                    }`}
+                    id={panelId}
+                    hidden={!groupOpen}
+                    className="px-2 pb-2 pt-0.5"
                   >
-                    <div className="overflow-hidden">
-                      <div className="px-2 pb-2 pt-0.5 space-y-0.5">
+                    <div className="space-y-0.5">
+                      {group.links.map((item) => (
+                        <NavigationLink
+                          key={item.name}
+                          item={item}
+                          active={!item.external && isRouteActive(pathname, item.href)}
+                          mobile
+                          onNavigate={closeNavigation}
+                        />
+                      ))}
 
-                        {group.links.map((link) => {
-                          const Icon = link.icon;
-                          const selected = link.external
-                            ? false
-                            : isActive(link.href);
-
-                          const itemContent = (
-                            <>
-                              <div
-                                className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 ${
-                                  selected
-                                    ? 'bg-slate-100 text-mavora-navy'
-                                    : 'text-slate-400'
-                                }`}
-                              >
-                                <Icon className="w-3.5 h-3.5" />
-                              </div>
-
-                              <div className="flex-1 min-w-0">
-                                <span className="block text-[12px] font-semibold leading-tight">
-                                  {link.name}
-                                </span>
-
-                                <span className="block text-[10px] text-slate-400 mt-0.5 leading-tight">
-                                  {link.description}
-                                </span>
-                              </div>
-
-                              {link.external && (
-                                <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
-                              )}
-
-                              {selected && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-mavora-teal shrink-0" />
-                              )}
-                            </>
-                          );
-
-                          const itemClass = `flex items-center gap-2 px-2.5 py-2.5 rounded-lg transition-all duration-200 ${
-                            selected
-                              ? 'bg-slate-50 text-slate-900'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                          }`;
-
-                          return link.external ? (
-                            <a
-                              key={link.name}
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={closeNavigation}
-                              className={itemClass}
-                            >
-                              {itemContent}
-                            </a>
-                          ) : (
-                            <Link
-                              key={link.name}
-                              href={link.href}
-                              onClick={closeNavigation}
-                              className={itemClass}
-                            >
-                              {itemContent}
-                            </Link>
-                          );
-                        })}
-
-                        {/* PRODUCTS PORTFOLIO LINK */}
-
-                        {group.name === 'products' && (
-                          <Link
-                            href="/products"
-                            onClick={closeNavigation}
-                            className="flex items-center justify-between px-3 py-2.5 mt-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-mavora-navy transition-colors"
-                          >
-                            Explore All Products
-
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        )}
-
-                        {/* SOLUTIONS PORTFOLIO LINK */}
-
-                        {group.name === 'solutions' && (
-                          <Link
-                            href="/services"
-                            onClick={closeNavigation}
-                            className="flex items-center justify-between px-3 py-2.5 mt-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-mavora-navy transition-colors"
-                          >
-                            View All Solutions
-
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        )}
-
-                      </div>
+                      {group.viewAllHref && (
+                        <Link
+                          href={group.viewAllHref}
+                          onClick={closeNavigation}
+                          className="mt-1 flex items-center justify-between rounded-lg bg-slate-900 px-3 py-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-mavora-navy"
+                        >
+                          {group.viewAllLabel}
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      )}
                     </div>
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>
 
-          {/* DIRECT CONTACT */}
-
           <Link
             href="/contact"
             onClick={closeNavigation}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-100 bg-white text-slate-700 hover:border-slate-200 shadow-sm transition-all"
+            className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-white px-3 py-2.5 text-slate-700 shadow-sm transition-colors hover:border-slate-200"
           >
-            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-50 text-slate-500">
-              <Mail className="w-3.5 h-3.5" />
-            </div>
-
-            <span className="text-[13px] font-semibold">
-              Contact Us
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
+            <span className="text-[13px] font-semibold">Contact Us</span>
           </Link>
-
         </div>
 
-        {/* MOBILE FOOTER */}
-
-        <div className="px-3.5 sm:px-5 py-3.5 bg-white border-t border-slate-100 shrink-0 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)]">
-
+        {/* Drawer footer */}
+        <div className="shrink-0 border-t border-slate-100 bg-white px-4 py-3.5 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] sm:px-5">
           <div className="flex flex-col gap-2">
-
             <Link
               href="/request-project"
               onClick={closeNavigation}
-              className="group flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-[12px] font-semibold hover:bg-mavora-navy transition-colors shadow-md"
+              className="group flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5 text-[12px] font-semibold text-white shadow-md transition-colors hover:bg-mavora-navy"
             >
               Start a Project
-
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </Link>
 
             <Link
               href="/contact"
               onClick={closeNavigation}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-slate-700 text-[12px] font-medium bg-white hover:bg-slate-50 transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
-              <UserCheck className="w-3.5 h-3.5" />
-              Client Login
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              Contact the Team
             </Link>
-
           </div>
 
-          {/* CONTACT DETAILS */}
-
-          <div className="flex flex-col items-center justify-center gap-1.5 mt-3 text-[11px] text-slate-500">
-
+          <div className="mt-3 flex flex-col items-center justify-center gap-1.5 text-[11px] text-slate-500">
             <a
               href="tel:+254795707823"
-              className="flex items-center gap-1 text-slate-800 hover:text-mavora-navy transition-colors font-bold text-[11px]"
+              className="flex items-center gap-1 font-bold text-slate-800 transition-colors hover:text-mavora-navy"
             >
-              <Phone className="w-3 h-3 text-mavora-teal shrink-0" />
+              <Phone className="h-3 w-3 shrink-0 text-mavora-teal" aria-hidden="true" />
               +254 (0) 795 707 823
             </a>
-
             <a
               href="mailto:info@mavoratechnologies.com"
-              className="flex items-center gap-1 text-slate-700 hover:text-mavora-navy transition-colors font-medium text-[10px] truncate max-w-full"
+              className="flex max-w-full items-center gap-1 truncate text-[10px] font-medium text-slate-700 transition-colors hover:text-mavora-navy"
             >
-              <MessageCircle className="w-3 h-3 text-mavora-teal shrink-0" />
-              <span className="truncate">
-                info@mavoratechnologies.com
-              </span>
+              <Mail className="h-3 w-3 shrink-0 text-mavora-teal" aria-hidden="true" />
+              <span className="truncate">info@mavoratechnologies.com</span>
             </a>
-
           </div>
         </div>
       </aside>

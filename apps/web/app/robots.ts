@@ -1,18 +1,19 @@
-import { MetadataRoute } from 'next';
 
-export const dynamic = 'force-static';
+import type { MetadataRoute } from 'next';
+
+const SITE_URL = 'https://mavoratechnologies.com';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://mavoratechnologies.com';
-
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/admin/'],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: [
+        '/api/',
+        '/admin/',
+      ],
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

@@ -1,7 +1,7 @@
 
 import type { MetadataRoute } from 'next';
 
-const SITE_URL = 'https://mavoratechnologies.com';
+export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         '/admin/',
       ],
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    sitemap: 'https://mavoratechnologies.com/sitemap.xml',
+    host: 'https://mavoratechnologies.com',
   };
 }
